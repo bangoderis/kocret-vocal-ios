@@ -1,45 +1,37 @@
 workflows:
   ios-unsigned-ipa:
-    name: Build Kocret Vocal Live iOS
+    name: Kocret Vocal Live iOS v2.0.0
     max_build_duration: 30
     instance_type: mac_mini_m2
     environment:
       xcode: latest
     scripts:
-      - name: Auto-Unzip Project
+      - name: Extract Full Project ZIP & Generate Xcode Project
         script: |
-          for f in *.zip; do
-            [ -f "$f" ] && unzip -o "$f"
-          done
-
-      - name: Fix Swift Bridge Selector
-        script: |
-          sed -i '' 's/processStereoInL(&inL/processStereo(inL: \&inL/g' Sources/Audio/VocalAudioController.swift
-
-      - name: Install XcodeGen & Generate Project
-        script: |
-          brew install xcodegen
+          set -e
+          ZIP_FILE=$(ls KocretVocalLive-iOS*.zip | head -n 1)
+          rm -rf KocretVocalLive-iOS
+          unzip -q "$ZIP_FILE"
+          cd KocretVocalLive-iOS
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
           xcodegen generate
-
-      - name: Build Unsigned Release .app
+      - name: Build Unsigned IPA & Wrap in ZIP
         script: |
-          xcodebuild \
-            -project KocretVocalLive.xcodeproj \
+          set -e
+          cd KocretVocalLive-iOS
+          xcodebuild -project KocretVocalLive.xcodeproj \
             -scheme KocretVocalLive \
             -configuration Release \
             -sdk iphoneos \
-            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            build \
-            SYMROOT="$CM_BUILD_DIR/build"
-
-      - name: Package .ipa & Wrap in .zip
-        script: |
-          mkdir -p Payload
-          cp -r "$CM_BUILD_DIR/build/Release-iphoneos/KocretVocalLive.app" Payload/
-          zip -r -q KocretVocalLive-iOS-v1.1.0.ipa Payload
-          zip -q KocretVocalLive-iOS-v1.1.0-IPA.zip KocretVocalLive-iOS-v1.1.0.ipa
-          ls -lh KocretVocalLive-iOS-v1.1.0-IPA.zip
+            CODE_SIGN_IDENTITY="" \
+            build
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/KocretVocalLive.app build/Payload/
+          cd build
+          zip -r -q KocretVocalLive-iOS-v2.0.0.ipa Payload
+          zip -q KocretVocalLive-iOS-v2.0.0-IPA.zip KocretVocalLive-iOS-v2.0.0.ipa
     artifacts:
-      - KocretVocalLive-iOS-v1.1.0-IPA.zip
+      - KocretVocalLive-iOS/build/KocretVocalLive-iOS-v2.0.0-IPA.zip
