@@ -23,6 +23,7 @@ workflows:
             -scheme KocretVocalLive \
             -configuration Release \
             -sdk iphoneos \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             build SYMROOT="$PWD/build"
