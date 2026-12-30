@@ -11,6 +11,7 @@ workflows:
           for f in *.zip; do
             [ -f "$f" ] && unzip -o "$f"
           done
+          sed -i '' 's/processStereoInL(&inL/processStereo(inL: \&inL/g' Sources/Audio/VocalAudioController.swift
       - name: Install XcodeGen
         script: |
           brew install xcodegen
