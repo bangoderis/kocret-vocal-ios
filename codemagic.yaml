@@ -8,9 +8,9 @@ workflows:
     scripts:
       - name: Auto-Unzip Project
         script: |
-          if ls *.zip 1> /dev/null 2>&1; then
-            unzip -o -x '.github/*' *.zip
-          fi
+          for f in *.zip; do
+            [ -f "$f" ] && unzip -o "$f"
+          done
       - name: Install XcodeGen
         script: |
           brew install xcodegen
