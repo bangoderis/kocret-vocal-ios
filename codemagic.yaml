@@ -1,5 +1,5 @@
 workflows:
-  ios-unsigned-build:
+  ios-unsigned-ipa:
     name: Build Kocret Vocal Live iOS
     max_build_duration: 30
     instance_type: mac_mini_m2
@@ -11,27 +11,35 @@ workflows:
           for f in *.zip; do
             [ -f "$f" ] && unzip -o "$f"
           done
+
+      - name: Fix Swift Bridge Selector
+        script: |
           sed -i '' 's/processStereoInL(&inL/processStereo(inL: \&inL/g' Sources/Audio/VocalAudioController.swift
-      - name: Install XcodeGen
+
+      - name: Install XcodeGen & Generate Project
         script: |
           brew install xcodegen
-      - name: Generate Xcode Project
-        script: |
           xcodegen generate
+
       - name: Build Unsigned Release .app
         script: |
-          xcodebuild -project KocretVocalLive.xcodeproj \
+          xcodebuild \
+            -project KocretVocalLive.xcodeproj \
             -scheme KocretVocalLive \
             -configuration Release \
             -sdk iphoneos \
             IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            build SYMROOT="$PWD/build"
-      - name: Package .ipa
+            build \
+            SYMROOT="$CM_BUILD_DIR/build"
+
+      - name: Package .ipa & Wrap in .zip
         script: |
           mkdir -p Payload
-          cp -r build/Release-iphoneos/KocretVocalLive.app Payload/
-          zip -r KocretVocalLive-iOS-v1.1.0.ipa Payload
+          cp -r "$CM_BUILD_DIR/build/Release-iphoneos/KocretVocalLive.app" Payload/
+          zip -r -q KocretVocalLive-iOS-v1.1.0.ipa Payload
+          zip -q KocretVocalLive-iOS-v1.1.0-IPA.zip KocretVocalLive-iOS-v1.1.0.ipa
+          ls -lh KocretVocalLive-iOS-v1.1.0-IPA.zip
     artifacts:
-      - KocretVocalLive-iOS-v1.1.0.ipa-zip
+      - KocretVocalLive-iOS-v1.1.0-IPA.zip
