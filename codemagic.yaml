@@ -34,4 +34,4 @@ workflows:
           cp -r build/Release-iphoneos/KocretVocalLive.app Payload/
           zip -r KocretVocalLive-iOS-v1.1.0.ipa Payload
     artifacts:
-      - KocretVocalLive-iOS-v1.1.0.ipa.zip
+      - KocretVocalLive-iOS-v1.1.0.ipa-zip
