@@ -1,0 +1,35 @@
+workflows:
+  ios-unsigned-build:
+    name: Build Kocret Vocal Live iOS
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Auto-Unzip Project
+        script: |
+          if ls *.zip 1> /dev/null 2>&1; then
+            unzip -o -x '.github/*' *.zip
+          fi
+      - name: Install XcodeGen
+        script: |
+          brew install xcodegen
+      - name: Generate Xcode Project
+        script: |
+          xcodegen generate
+      - name: Build Unsigned Release .app
+        script: |
+          xcodebuild -project KocretVocalLive.xcodeproj \
+            -scheme KocretVocalLive \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build SYMROOT="$PWD/build"
+      - name: Package .ipa
+        script: |
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/KocretVocalLive.app Payload/
+          zip -r KocretVocalLive-iOS-v1.1.0.ipa Payload
+    artifacts:
+      - KocretVocalLive-iOS-v1.1.0.ipa
